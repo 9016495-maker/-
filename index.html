@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扫码付款</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f3f3;
+            text-align: center;
+            padding-top: 50px;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px 20px;
+            width: 80%;
+            max-width: 350px;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 { font-size: 22px; color: #333; margin-bottom: 20px; }
+        #qrcode {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* 强制二维码图片居中 */
+        #qrcode img { margin: 0 auto; }
+        .tip {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        .logo-box {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .pay-icon {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+        }
+        .icon-ali { background-color: #1677FF; }
+        .icon-wx { background-color: #07C160; }
+        .loading { font-size: 16px; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-box">
+        <span class="pay-icon icon-wx">微信支付</span>
+        <span class="pay-icon icon-ali">支付宝</span>
+    </div>
+
+    <h1 id="title">正在加载...</h1>
+
+    <div id="qrcode"></div>
+
+    <p class="tip" id="instruction">正在识别支付环境...</p>
+</div>
+
+<script>
+    // ============================================
+    // 你的配置信息 (已自动替换)
+    // ============================================
+    const config = {
+        // 支付宝链接
+        aliUrl: "https://qr.alipay.com/fkx16571qpbu6qb77b8hj31", 
+        
+        // 微信链接
+        wxUrl: "wxp://f2f0tACkQnd21k3uxdPJxJzK-G_r7_4nAOi7EpvJ1-rqdxk" 
+    };
+    // ============================================
+
+    const userAgent = navigator.userAgent.toLowerCase();
+    const qrcodeDiv = document.getElementById("qrcode");
+    const title = document.getElementById("title");
+    const instruction = document.getElementById("instruction");
+
+    // 封装生成二维码的函数
+    function makeCode(text) {
+        qrcodeDiv.innerHTML = ""; // 清空旧内容
+        new QRCode(qrcodeDiv, {
+            text: text,
+            width: 200,
+            height: 200,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+    }
+
+    // 逻辑判断
+    if (userAgent.match(/Alipay/i)) {
+        // === 支付宝环境 ===
+        title.innerText = "正在跳转支付宝...";
+        instruction.innerText = "如果没有跳转，请手动扫码";
+        // 立即跳转
+        window.location.href = config.aliUrl;
+    } 
+    else if (userAgent.match(/MicroMessenger/i)) {
+        // === 微信环境 ===
+        title.innerText = "微信扫码支付";
+        // 在页面上把 wxUrl 生成二维码
+        makeCode(config.wxUrl);
+        instruction.innerHTML = "因微信限制，不支持自动跳转<br>请<b>长按上方二维码</b> -> 选择<b>识别二维码</b>付款";
+    } 
+    else {
+        // === 普通浏览器/其他环境 ===
+        // 默认显示微信码（或者你可以改为显示两个码，这里为了简洁默认显示微信）
+        title.innerText = "扫码付款";
+        makeCode(config.wxUrl); 
+        instruction.innerHTML = "建议使用 <b>微信</b> 或 <b>支付宝</b> 扫码<br>当前显示的为微信收款码";
+    }
+</script>
+
+</body>
+</html>
